@@ -58,7 +58,16 @@ class GitTools:
             else:
                 diff_index = self.repo.index.diff(None)
             
-            return [item.path for item in diff_index]
+            files = []
+            for item in diff_index:
+                # Handle both tuple (old, new) and object formats
+                if isinstance(item, tuple):
+                    files.append(item[1].path if item[1] else item[0].path)
+                elif hasattr(item, 'b_path'):
+                    files.append(item.b_path or item.a_path)
+                elif hasattr(item, 'path'):
+                    files.append(item.path)
+            return files
         except Exception as e:
             console.print(f"[red]Error getting changed files: {e}[/red]")
             return []
